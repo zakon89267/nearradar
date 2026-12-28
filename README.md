@@ -1,7 +1,7 @@
 # Near Radar (Fabric, Minecraft 1.21.11)
 
 ## Сборка на Windows
-1. Установи JDK 21 (например, Temurin 21: https://adoptium.net).
+1. Установи JDK 25 (например, Temurin 25: https://adoptium.net).
 2. Распакуй архив, открой папку nearradar.
 3. В адресной строке папки напиши cmd, нажми Enter и выполни: gradlew.bat build
 4. Готовый мод: build/libs/nearradar-1.0.0.jar (не тот, что с -sources).
