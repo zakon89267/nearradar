@@ -28,3 +28,10 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+      - name: build autoezz
+        run: ./gradlew -p autoezz build
+      - name: capture autoezz
+        uses: actions/upload-artifact@v7
+        with:
+          name: autoezz
+          path: autoezz/build/libs/

@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "autoezz",
+	"version": "${version}",
+	"name": "Auto Ezz",
+	"description": "Пишет сообщение в чат после убийства игрока.",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.example.autoezz.AutoEzzClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
