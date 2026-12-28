@@ -10,6 +10,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class ChatWheelClient implements ClientModInitializer {
 	public static KeyMapping openKey;
+	private boolean capsWasDown;
+	private boolean screenWasClosed;
 
 	@Override
 	public void onInitializeClient() {
@@ -21,11 +23,22 @@ public class ChatWheelClient implements ClientModInitializer {
 				"key.chatwheel.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_CAPS_LOCK, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			boolean pressed = false;
 			while (openKey.consumeClick()) {
-				if (client.player != null && client.screen == null) {
-					client.setScreen(new WheelScreen());
-				}
+				pressed = true;
 			}
+
+			// запасной способ: читаем клавишу напрямую, если другой мод перехватил нажатие
+			boolean capsDown = InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_CAPS_LOCK);
+			if (openKey.isDefault() && capsDown && !capsWasDown && screenWasClosed) {
+				pressed = true;
+			}
+			capsWasDown = capsDown;
+
+			if (pressed && client.player != null && client.screen == null) {
+				client.setScreen(new WheelScreen());
+			}
+			screenWasClosed = client.screen == null;
 		});
 	}
 }
