@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "nearradar",
+	"version": "${version}",
+	"name": "Near Radar",
+	"description": "Список игроков рядом (до 300 блоков) на экране.",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.example.nearradar.NearRadarClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
