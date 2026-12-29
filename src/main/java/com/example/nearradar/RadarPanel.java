@@ -23,7 +23,7 @@ public final class RadarPanel {
 
 		List<AbstractClientPlayer> near = new ArrayList<>();
 		for (AbstractClientPlayer other : mc.level.players()) {
-			if (other == mc.player || other.isSpectator()) continue;
+			if (other == mc.player || other.isSpectator() || other.isInvisible()) continue;
 			// пропускаем NPC, которых нет в списке игроков
 			if (mc.getConnection().getPlayerInfo(other.getUUID()) == null) continue;
 			if (mc.player.distanceTo(other) <= RADIUS) near.add(other);
@@ -39,8 +39,7 @@ public final class RadarPanel {
 			float relative = Mth.wrapDegrees(angle - mc.player.getYRot());
 			String arrow = ARROWS[Math.floorMod(Math.round(relative / 45f), 8)];
 			lines.add(arrow + " " + other.getGameProfile().name() + " - "
-					+ Math.round(mc.player.distanceTo(other)) + " м"
-					+ (other.isInvisible() ? " [инвиз]" : ""));
+					+ Math.round(mc.player.distanceTo(other)) + " м");
 		}
 		if (near.size() > MAX_LINES) lines.add("... ещё " + (near.size() - MAX_LINES));
 
