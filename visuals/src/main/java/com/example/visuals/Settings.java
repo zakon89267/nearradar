@@ -1,0 +1,58 @@
+package com.example.visuals;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import net.fabricmc.loader.api.FabricLoader;
+
+public final class Settings {
+	private static final int[] COLORS = {0xFF8B5CF6, 0xFF33AAFF, 0xFF22C55E, 0xFFF43F5E, 0xFFF59E0B};
+	public static final String[] COLOR_NAMES = {"Фиолетовый", "Синий", "Зелёный", "Красный", "Оранжевый"};
+	public static int colorIndex = 0;
+
+	public static int color() {
+		return COLORS[colorIndex];
+	}
+
+	public static void nextColor() {
+		colorIndex = (colorIndex + 1) % COLORS.length;
+	}
+
+	private static Path file() {
+		return FabricLoader.getInstance().getConfigDir().resolve("3akon-visuals.properties");
+	}
+
+	public static void load() {
+		if (!Files.exists(file())) return;
+		Properties p = new Properties();
+		try (Reader reader = Files.newBufferedReader(file())) {
+			p.load(reader);
+			colorIndex = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
+			for (Module m : Module.values()) {
+				m.enabled = Boolean.parseBoolean(p.getProperty(m.name() + ".enabled", "true"));
+				m.x = Integer.parseInt(p.getProperty(m.name() + ".x", Integer.toString(m.x)));
+				m.y = Integer.parseInt(p.getProperty(m.name() + ".y", Integer.toString(m.y)));
+			}
+		} catch (IOException | NumberFormatException e) {
+			System.err.println("[3akon] не удалось прочитать настройки: " + e);
+		}
+	}
+
+	public static void save() {
+		Properties p = new Properties();
+		p.setProperty("color", Integer.toString(colorIndex));
+		for (Module m : Module.values()) {
+			p.setProperty(m.name() + ".enabled", Boolean.toString(m.enabled));
+			p.setProperty(m.name() + ".x", Integer.toString(m.x));
+			p.setProperty(m.name() + ".y", Integer.toString(m.y));
+		}
+		try (Writer writer = Files.newBufferedWriter(file())) {
+			p.store(writer, "3AKON Visuals");
+		} catch (IOException e) {
+			System.err.println("[3akon] не удалось сохранить настройки: " + e);
+		}
+	}
+}

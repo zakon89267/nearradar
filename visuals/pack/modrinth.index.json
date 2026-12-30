@@ -1,0 +1,9 @@
+{
+	"formatVersion": 1,
+	"game": "minecraft",
+	"versionId": "1.0.0",
+	"name": "3AKON Visuals",
+	"summary": "Сборка 3AKON Visuals для 1.21.11",
+	"files": [],
+	"dependencies": { "minecraft": "1.21.11", "fabric-loader": "0.20.1" }
+}

@@ -1,0 +1,147 @@
+package com.example.visuals;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+
+public final class Hud {
+	private static final int BG = 0xA0101018;
+	private static final EquipmentSlot[] SLOTS = {
+			EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
+	private static final Deque<Long> CLICKS = new ArrayDeque<>();
+	private static boolean attackWasDown;
+
+	public static void draw(GuiGraphics g) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null) return;
+		countClicks(mc);
+
+		for (Module m : Module.values()) {
+			if (!m.enabled) continue;
+			switch (m) {
+				case INFO -> {
+					PlayerInfo info = mc.getConnection() == null ? null
+							: mc.getConnection().getPlayerInfo(mc.player.getUUID());
+					String ping = info == null ? "" : "  |  " + info.getLatency() + " мс";
+					text(g, m, List.of(mc.getFps() + " FPS" + ping));
+				}
+				case COORDS -> text(g, m, List.of(
+						"XYZ " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(),
+						"Смотришь: " + direction(mc.player.getDirection().getName())));
+				case CLOCK -> {
+					long time = Math.floorMod(mc.level.getDayTime(), 24000L);
+					long left = time < 13000 ? 13000 - time : 24000 - time;
+					String when = time < 13000 ? "До ночи " : "До утра ";
+					text(g, m, List.of(when + clock(left)));
+				}
+				case KEYS -> keys(g, m, mc);
+				case ARMOR -> armor(g, m, mc);
+				case EFFECTS -> {
+					List<String> lines = new ArrayList<>();
+					for (MobEffectInstance effect : mc.player.getActiveEffects()) {
+						String time = effect.isInfiniteDuration() ? "∞" : clock(effect.getDuration());
+						lines.add(effect.getEffect().value().getDisplayName().getString() + " "
+								+ (effect.getAmplifier() + 1) + "  " + time);
+					}
+					if (!lines.isEmpty()) text(g, m, lines);
+					else if (mc.screen != null) text(g, m, List.of("Эффекты"));
+				}
+				case CROSSHAIR -> { }
+			}
+		}
+	}
+
+	private static String clock(long ticks) {
+		long seconds = ticks / 20;
+		return String.format("%d:%02d", seconds / 60, seconds % 60);
+	}
+
+	private static String direction(String name) {
+		return switch (name) {
+			case "north" -> "север";
+			case "south" -> "юг";
+			case "west" -> "запад";
+			case "east" -> "восток";
+			default -> name;
+		};
+	}
+
+	private static int x(GuiGraphics g, Module m) {
+		return Mth.clamp(m.x, 0, Math.max(0, g.guiWidth() - m.width));
+	}
+
+	private static int y(GuiGraphics g, Module m) {
+		return Mth.clamp(m.y, 0, Math.max(0, g.guiHeight() - m.height));
+	}
+
+	private static void text(GuiGraphics g, Module m, List<String> lines) {
+		Minecraft mc = Minecraft.getInstance();
+		int width = 40;
+		for (String line : lines) width = Math.max(width, mc.font.width(line) + 12);
+		m.width = width;
+		m.height = lines.size() * 11 + 5;
+		int x = x(g, m);
+		int y = y(g, m);
+		g.fill(x, y, x + m.width, y + m.height, BG);
+		g.fill(x, y, x + 2, y + m.height, Settings.color());
+		for (int i = 0; i < lines.size(); i++) {
+			g.drawString(mc.font, lines.get(i), x + 7, y + 4 + i * 11, 0xFFFFFFFF);
+		}
+	}
+
+	private static void countClicks(Minecraft mc) {
+		long now = System.currentTimeMillis();
+		boolean down = mc.options.keyAttack.isDown();
+		if (down && !attackWasDown) CLICKS.add(now);
+		attackWasDown = down;
+		while (!CLICKS.isEmpty() && now - CLICKS.peekFirst() > 1000) CLICKS.removeFirst();
+	}
+
+	private static void key(GuiGraphics g, int x, int y, int w, String label, boolean down) {
+		g.fill(x, y, x + w, y + 18, down ? Settings.color() : BG);
+		g.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + 5, 0xFFFFFFFF);
+	}
+
+	private static void keys(GuiGraphics g, Module m, Minecraft mc) {
+		m.width = 58;
+		m.height = 78;
+		int x = x(g, m);
+		int y = y(g, m);
+		key(g, x + 20, y, 18, "W", mc.options.keyUp.isDown());
+		key(g, x, y + 20, 18, "A", mc.options.keyLeft.isDown());
+		key(g, x + 20, y + 20, 18, "S", mc.options.keyDown.isDown());
+		key(g, x + 40, y + 20, 18, "D", mc.options.keyRight.isDown());
+		key(g, x, y + 40, 58, "SPACE", mc.options.keyJump.isDown());
+		key(g, x, y + 60, 58, CLICKS.size() + " CPS", mc.options.keyAttack.isDown());
+	}
+
+	private static void armor(GuiGraphics g, Module m, Minecraft mc) {
+		List<ItemStack> items = new ArrayList<>();
+		for (EquipmentSlot slot : SLOTS) {
+			ItemStack stack = mc.player.getItemBySlot(slot);
+			if (!stack.isEmpty() && stack.isDamageableItem()) items.add(stack);
+		}
+		if (items.isEmpty() && mc.screen == null) return;
+		m.width = 56;
+		m.height = Math.max(1, items.size()) * 18 + 2;
+		int x = x(g, m);
+		int y = y(g, m);
+		g.fill(x, y, x + m.width, y + m.height, BG);
+		if (items.isEmpty()) g.drawString(mc.font, "Броня", x + 7, y + 6, 0xFFFFFFFF);
+		for (int i = 0; i < items.size(); i++) {
+			ItemStack stack = items.get(i);
+			int percent = 100 * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage();
+			int color = percent > 50 ? 0xFF4ADE80 : percent > 20 ? 0xFFFACC15 : 0xFFF87171;
+			g.renderItem(stack, x + 2, y + 2 + i * 18);
+			g.drawString(mc.font, percent + "%", x + 22, y + 6 + i * 18, color);
+		}
+	}
+}
