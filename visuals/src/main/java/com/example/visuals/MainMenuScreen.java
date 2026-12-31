@@ -22,32 +22,33 @@ public class MainMenuScreen extends Screen {
 		return height / 2 - 40 + i * (BUTTON_H + 6);
 	}
 
+	private int girlSpace() {
+		return width / 2 - 108;
+	}
+
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		Art.background(g, Settings.season, width, height, mouseX, mouseY);
+		Art.background(g, width, height, mouseX, mouseY);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
 		int top = buttonY(0);
-		Draw.rounded(g, width / 2 - 104, top - 50, 208, 186, 0xB0141418);
+		Draw.rounded(g, width / 2 - 104, top - 50, 208, 186, 0xA8101216);
 		g.drawCenteredString(font, "3AKOH VISUALS", width / 2, top - 34, 0xFFFFFFFF);
 		g.fill(width / 2 - 40, top - 20, width / 2 + 40, top - 19, Settings.color());
 
-		// девушка справа от кнопок
-		int space = width / 2 - 108;
-		int girlW = Math.min(space, (int) (height * 0.85f * 2 / 3));
 		Art.forgetGirl();
-		if (girlW > 40) {
-			int bob = (int) Math.round(Math.sin(System.currentTimeMillis() / 700.0) * 2);
-			Art.girl(g, width - girlW - (space - girlW) / 2, height - girlW * 3 / 2 + 3 + bob, girlW);
+		int space = girlSpace();
+		if (space > 40) {
+			if (Art.hasGirl()) {
+				Art.girl(g, width / 2 + 108, height / 8, space - 4, height - height / 8);
+			} else {
+				Draw.rounded(g, width - space, height - 30, space - 6, 22, 0xC01E1E1E);
+				g.drawCenteredString(font, "+ тянка", width - space / 2 - 3, height - 23, 0xFFFFFFFF);
+			}
 		}
-
-		String season = "Фон: " + Art.SEASON_NAMES[Settings.season];
-		int seasonW = font.width(season) + 16;
-		Draw.rounded(g, width - seasonW - 6, 6, seasonW, 18, 0xC01E1E1E);
-		g.drawString(font, season, width - seasonW + 2, 11, 0xFFFFFFFF);
 
 		String account = "Аккаунт: " + (Module.STREAMER.enabled ? "Игрок" : minecraft.getUser().getName());
 		Draw.rounded(g, 6, height - 24, font.width(account) + 16, 18, 0xC01E1E1E);
@@ -58,7 +59,7 @@ public class MainMenuScreen extends Screen {
 			int y = buttonY(i);
 			boolean over = Draw.inside(mouseX, mouseY, x, y, BUTTON_W, BUTTON_H);
 			hover[i] += ((over ? 1 : 0) - hover[i]) * 0.2f;
-			Draw.rounded(g, x, y, BUTTON_W, BUTTON_H, over ? 0xFF353535 : 0xFF272727);
+			Draw.rounded(g, x, y, BUTTON_W, BUTTON_H, over ? 0xE0353535 : 0xD0222226);
 			int line = Math.round(hover[i] * (BUTTON_W - 12));
 			g.fill(width / 2 - line / 2, y + BUTTON_H - 2, width / 2 + line / 2, y + BUTTON_H - 1, Settings.color());
 			g.drawCenteredString(font, BUTTONS[i], width / 2, y + 8, 0xFFFFFFFF);
@@ -67,15 +68,21 @@ public class MainMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+		double mx = event.x();
+		double my = event.y();
+		int space = girlSpace();
+		// правая кнопка по тянке - выбрать другую картинку
+		if (Art.clickGirl(mx, my)) {
+			if (event.button() == 1) Art.chooseGirl();
+			return true;
+		}
 		if (event.button() == 0) {
-			int seasonW = font.width("Фон: " + Art.SEASON_NAMES[Settings.season]) + 16;
-			if (Draw.inside(event.x(), event.y(), width - seasonW - 6, 6, seasonW, 18)) {
-				minecraft.setScreen(new BackgroundScreen(this));
+			if (!Art.hasGirl() && space > 40 && Draw.inside(mx, my, width - space, height - 30, space - 6, 22)) {
+				Art.chooseGirl();
 				return true;
 			}
-			if (Art.clickGirl(event.x(), event.y())) return true;
 			for (int i = 0; i < BUTTONS.length; i++) {
-				if (Draw.inside(event.x(), event.y(), width / 2 - BUTTON_W / 2, buttonY(i), BUTTON_W, BUTTON_H)) {
+				if (Draw.inside(mx, my, width / 2 - BUTTON_W / 2, buttonY(i), BUTTON_W, BUTTON_H)) {
 					switch (i) {
 						case 0 -> minecraft.setScreen(new SelectWorldScreen(this));
 						case 1 -> minecraft.setScreen(new JoinMultiplayerScreen(this));

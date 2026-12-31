@@ -17,8 +17,8 @@ public final class Settings {
 	public static int season = 0;
 	public static final String[] TOTEM_MODES = {"только я", "я и другие", "только другие"};
 	// ползунки, значения от 0 до 1
-	public static final float[] SLIDERS = {0.65f, 0.4f, 0.3f, 0.8f};
-	public static final String[] SLIDER_NAMES = {"Фон панелей", "Частицы", "Прицел", "Громкость тотема"};
+	public static final float[] SLIDERS = {0.65f, 0.4f, 0.3f, 0.8f, 0.5f, 0.5f, 0.5f, 0.5f};
+	public static final String[] SLIDER_NAMES = {"Фон панелей", "Частицы", "Прицел", "Громкость тотема", "Растяжение", "Руки: вбок", "Руки: высота", "Руки: дальность"};
 
 	public static int background() {
 		return (int) (SLIDERS[0] * 255) << 24 | 0x141418;

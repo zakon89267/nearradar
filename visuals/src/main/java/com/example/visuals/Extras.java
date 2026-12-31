@@ -1,15 +1,21 @@
 package com.example.visuals;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /** HitSound, HitColor, ChinaHat, AutoRespawn и цель для TargetHUD. */
 public final class Extras {
@@ -17,7 +23,30 @@ public final class Extras {
 	public static long targetUntil;
 	private static int deadTicks;
 
+	// цветные точки по двенадцати рёбрам блока
+	private static void outline(Minecraft mc, BlockHitResult hit) {
+		DustParticleOptions dust = new DustParticleOptions(Settings.color() & 0xFFFFFF, 0.35f);
+		var pos = hit.getBlockPos();
+		for (int step = 0; step <= 4; step++) {
+			double t = step / 4.0;
+			for (int a = 0; a <= 1; a++) {
+				for (int b = 0; b <= 1; b++) {
+					mc.level.addParticle(dust, pos.getX() + t, pos.getY() + a, pos.getZ() + b, 0, 0, 0);
+					mc.level.addParticle(dust, pos.getX() + a, pos.getY() + t, pos.getZ() + b, 0, 0, 0);
+					mc.level.addParticle(dust, pos.getX() + a, pos.getY() + b, pos.getZ() + t, 0, 0, 0);
+				}
+			}
+		}
+	}
+
 	public static void init() {
+		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			var contents = stack.get(DataComponents.CONTAINER);
+			if (!Module.SHULKER.enabled || contents == null) return;
+			for (ItemStack item : contents.nonEmptyItems()) {
+				lines.add(Component.literal("• ").append(item.getHoverName()).append(" x" + item.getCount()));
+			}
+		});
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (level.isClientSide() && player == mc.player && entity instanceof LivingEntity) {
@@ -53,6 +82,10 @@ public final class Extras {
 								mc.player.getZ() + Math.sin(angle) * radius, 0, 0, 0);
 					}
 				}
+			}
+			if (Module.BLOCK_OVERLAY.enabled && mc.level.getGameTime() % 5 == 0
+					&& mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+				outline(mc, hit);
 			}
 			if (Module.AUTO_RESPAWN.enabled && mc.screen instanceof DeathScreen) {
 				if (++deadTicks == 20) mc.player.respawn();

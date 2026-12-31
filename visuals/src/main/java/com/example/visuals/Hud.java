@@ -17,7 +17,6 @@ public final class Hud {
 			EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 	private static final Deque<Long> CLICKS = new ArrayDeque<>();
 	private static boolean attackWasDown;
-	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
 	public static void draw(GuiGraphics g) {
 		Minecraft mc = Minecraft.getInstance();
@@ -56,11 +55,9 @@ public final class Hud {
 				}
 				case ISLAND -> island(g, mc);
 				case COOLDOWNS -> cooldowns(g, m, mc);
-				case NEAR -> near(g, m, mc);
 				case TARGET_HUD -> targetHud(g, m, mc);
 				case KEYBINDS -> text(g, m, List.of(
-						"Меню: " + VisualsClient.menuKey.getTranslatedKeyMessage().getString(),
-						"Фразы: " + VisualsClient.wheelKey.getTranslatedKeyMessage().getString()));
+						"Меню: " + VisualsClient.menuKey.getTranslatedKeyMessage().getString()));
 				default -> { }
 			}
 		}
@@ -102,42 +99,6 @@ public final class Hud {
 		for (int i = 0; i < lines.size(); i++) {
 			g.drawString(mc.font, lines.get(i), x + 7, y + 4 + i * 11, 0xFFFFFFFF);
 		}
-	}
-
-	private static void near(GuiGraphics g, Module m, Minecraft mc) {
-		if (mc.getConnection() == null || System.currentTimeMillis() < Combat.until) return;
-		var players = mc.level.players().stream()
-				.filter(p -> p != mc.player && !p.isSpectator() && !p.isInvisible()
-						&& mc.getConnection().getPlayerInfo(p.getUUID()) != null
-						&& mc.player.distanceTo(p) <= 300)
-				.sorted(java.util.Comparator.comparingDouble(p -> mc.player.distanceTo(p)))
-				.toList();
-		List<String> lines = new ArrayList<>();
-		lines.add("Рядом: " + players.size());
-		for (var p : players.subList(0, Math.min(players.size(), 12))) {
-			float angle = (float) Math.toDegrees(Math.atan2(-(p.getX() - mc.player.getX()), p.getZ() - mc.player.getZ()));
-			int turn = Math.floorMod(Math.round(Mth.wrapDegrees(angle - mc.player.getYRot()) / 45f), 8);
-			lines.add(ARROWS[turn] + " " + p.getGameProfile().name() + " - " + Math.round(mc.player.distanceTo(p)) + " м");
-		}
-		text(g, m, lines);
-	}
-
-	private static void targetHud(GuiGraphics g, Module m, Minecraft mc) {
-		var target = Extras.target;
-		boolean fresh = target != null && System.currentTimeMillis() < Extras.targetUntil && target.isAlive();
-		if (!fresh) {
-			if (mc.screen != null) text(g, m, List.of("TargetHUD"));
-			return;
-		}
-		m.width = 110;
-		m.height = 30;
-		int x = x(g, m);
-		int y = y(g, m);
-		g.fill(x, y, x + m.width, y + m.height, Settings.background());
-		g.drawString(mc.font, target.getGameProfile().name(), x + 6, y + 5, 0xFFFFFFFF);
-		float health = Mth.clamp(target.getHealth() / target.getMaxHealth(), 0f, 1f);
-		g.fill(x + 6, y + 18, x + 104, y + 24, 0xFF3A3A3A);
-		g.fill(x + 6, y + 18, x + 6 + Math.round(98 * health), y + 24, Settings.color());
 	}
 
 	private static void island(GuiGraphics g, Minecraft mc) {

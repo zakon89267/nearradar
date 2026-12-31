@@ -62,11 +62,11 @@ public class MenuScreen extends Screen {
 	}
 
 	private int sliderY(int i) {
-		return top() + 34 + (i / 2) * 28;
+		return top() + 30 + (i / 2) * 25;
 	}
 
 	private int buttonY(int i) {
-		return top() + 92 + i * 23;
+		return top() + 138;
 	}
 
 	@Override
@@ -79,7 +79,7 @@ public class MenuScreen extends Screen {
 		int y = top();
 		int girlW = girlWidth();
 		Art.forgetGirl();
-		if (girlW > 50) Art.girl(g, x + W, y + H - girlW * 3 / 2, girlW);
+		if (girlW > 50) Art.girl(g, x + W + 2, y, girlW - 2, H);
 		Draw.rounded(g, x, y, W, H, 0xF61E1E1E);
 
 		for (int i = 0; i < TABS.length; i++) {
@@ -128,12 +128,13 @@ public class MenuScreen extends Screen {
 			Draw.rounded(g, sx - 1 + filled, sy + 12, 7, 7, 0xFFFFFFFF);
 		}
 		String[] labels = {
-				"Тотем: " + Settings.TOTEM_MODES[Settings.totemMode],
-				"Тянка: " + (Settings.girl + 1) + " из 3",
+				Settings.TOTEM_MODES[Settings.totemMode],
+				"Картинка тянки",
 				"Цвет: " + Settings.COLOR_NAMES[Settings.colorIndex]};
 		for (int i = 0; i < labels.length; i++) {
-			Draw.rounded(g, left() + 8, buttonY(i), W - 16, 19, 0xFF272727);
-			g.drawCenteredString(font, labels[i], left() + W / 2, buttonY(i) + 6, Settings.color());
+			int bx = left() + 8 + i * 101;
+			Draw.rounded(g, bx, buttonY(i), 98, 20, 0xFF272727);
+			g.drawCenteredString(font, labels[i], bx + 49, buttonY(i) + 6, Settings.color());
 		}
 	}
 
@@ -170,9 +171,9 @@ public class MenuScreen extends Screen {
 				}
 			}
 			for (int i = 0; i < 3; i++) {
-				if (Draw.inside(mx, my, x + 8, buttonY(i), W - 16, 19)) {
+				if (Draw.inside(mx, my, x + 8 + i * 101, buttonY(i), 98, 20)) {
 					if (i == 0) Settings.totemMode = (Settings.totemMode + 1) % 3;
-					else if (i == 1) Settings.girl = (Settings.girl + 1) % 3;
+					else if (i == 1) Art.chooseGirl();
 					else Settings.nextColor();
 					Settings.save();
 					return true;
