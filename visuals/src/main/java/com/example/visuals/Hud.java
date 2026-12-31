@@ -101,6 +101,24 @@ public final class Hud {
 		}
 	}
 
+	private static void targetHud(GuiGraphics g, Module m, Minecraft mc) {
+		var target = Extras.target;
+		boolean fresh = target != null && System.currentTimeMillis() < Extras.targetUntil && target.isAlive();
+		if (!fresh) {
+			if (mc.screen != null) text(g, m, List.of("TargetHUD"));
+			return;
+		}
+		m.width = 110;
+		m.height = 30;
+		int x = x(g, m);
+		int y = y(g, m);
+		g.fill(x, y, x + m.width, y + m.height, Settings.background());
+		g.drawString(mc.font, target.getGameProfile().name(), x + 6, y + 5, 0xFFFFFFFF);
+		float health = Mth.clamp(target.getHealth() / target.getMaxHealth(), 0f, 1f);
+		g.fill(x + 6, y + 18, x + 104, y + 24, 0xFF3A3A3A);
+		g.fill(x + 6, y + 18, x + 6 + Math.round(98 * health), y + 24, Settings.color());
+	}
+
 	private static void island(GuiGraphics g, Minecraft mc) {
 		String text = "3AKOH  |  " + (Module.STREAMER.enabled ? "Игрок" : mc.player.getGameProfile().name()) + "  |  " + mc.getFps() + " FPS";
 		int w = mc.font.width(text) + 20;
