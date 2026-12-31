@@ -1,8 +1,15 @@
 package com.example.visuals;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -14,6 +21,34 @@ public final class Art {
 	private static int gx;
 	private static int gy;
 	private static int gw;
+
+	// свои картинки: config/3akoh-girls/1.png, 2.png, 3.png
+	private static final Identifier[] CUSTOM = new Identifier[3];
+	private static final int[][] SIZE = new int[3][2];
+
+	public static void loadCustom() {
+		Path folder = FabricLoader.getInstance().getConfigDir().resolve("3akoh-girls");
+		try {
+			Files.createDirectories(folder);
+		} catch (IOException e) {
+			System.err.println("[3akoh] не удалось создать папку: " + e);
+			return;
+		}
+		for (int i = 0; i < 3; i++) {
+			Path file = folder.resolve((i + 1) + ".png");
+			if (!Files.exists(file)) continue;
+			try (InputStream in = Files.newInputStream(file)) {
+				NativeImage image = NativeImage.read(in);
+				SIZE[i][0] = image.getWidth();
+				SIZE[i][1] = image.getHeight();
+				Identifier id = Identifier.fromNamespaceAndPath("visuals", "custom/girl" + i);
+				Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "3akoh girl", image));
+				CUSTOM[i] = id;
+			} catch (IOException e) {
+				System.err.println("[3akoh] картинка " + file + " не читается: " + e);
+			}
+		}
+	}
 
 	private static Identifier texture(String name) {
 		return Identifier.fromNamespaceAndPath("visuals", "textures/gui/" + name + ".png");
@@ -29,8 +64,21 @@ public final class Art {
 		boolean happy = now < murUntil;
 		int frame = (int) (now / (happy ? 70 : 170) % 8);
 		int hop = happy ? (int) Math.round(Math.abs(Math.sin(now / 90.0)) * 4) : 0;
-		g.blit(RenderPipelines.GUI_TEXTURED, texture("girl" + Settings.girl), x, y - hop, frame * 192f, 0f,
-				w, h, 192, 288, 1536, 288);
+		Identifier custom = CUSTOM[Settings.girl];
+		if (custom == null) {
+			g.blit(RenderPipelines.GUI_TEXTURED, texture("girl" + Settings.girl), x, y - hop, frame * 192f, 0f,
+					w, h, 192, 288, 1536, 288);
+		} else {
+			// вписываем свою картинку в рамку, сохраняя пропорции
+			int iw = SIZE[Settings.girl][0];
+			int ih = SIZE[Settings.girl][1];
+			float scale = Math.min(w / (float) iw, h / (float) ih);
+			int dw = Math.round(iw * scale);
+			int dh = Math.round(ih * scale);
+			int breathe = (int) Math.round(Math.sin(now / 600.0) * 1.5);
+			g.blit(RenderPipelines.GUI_TEXTURED, custom, x + (w - dw) / 2, y + h - dh - hop + breathe, 0f, 0f,
+					dw, dh, iw, ih, iw, ih);
+		}
 		if (happy) {
 			Draw.rounded(g, x + w / 2 - 24, y - 12, 48, 18, 0xF0FFFFFF);
 			g.drawString(Minecraft.getInstance().font, "Мур~", x + w / 2 - 12, y - 7, 0xFF7C3AED, false);
@@ -50,7 +98,7 @@ public final class Art {
 	}
 
 	public static void image(GuiGraphics g, int season, int x, int y, int w, int h) {
-		g.blit(RenderPipelines.GUI_TEXTURED, texture(SEASONS[season]), x, y, 0f, 0f, w, h, 960, 540, 960, 540);
+		g.blit(RenderPipelines.GUI_TEXTURED, texture(SEASONS[season]), x, y, 0f, 0f, w, h, 1280, 720, 1280, 720);
 	}
 
 	/** Фон с лёгким объёмом (следит за мышкой) и погодой по сезону. */
