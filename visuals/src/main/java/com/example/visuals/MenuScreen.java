@@ -78,6 +78,7 @@ public class MenuScreen extends Screen {
 		int x = left();
 		int y = top();
 		int girlW = girlWidth();
+		Art.forgetGirl();
 		if (girlW > 50) Art.girl(g, x + W, y + H - girlW * 3 / 2, girlW);
 		Draw.rounded(g, x, y, W, H, 0xF61E1E1E);
 
@@ -153,6 +154,7 @@ public class MenuScreen extends Screen {
 		int x = left();
 		int y = top();
 
+		if (event.button() == 0 && Art.clickGirl(mx, my)) return true;
 		for (int i = 0; i < TABS.length; i++) {
 			if (Draw.inside(mx, my, tabX(i), y + 8, 54, 16)) {
 				tab = Module.Tab.values()[i];

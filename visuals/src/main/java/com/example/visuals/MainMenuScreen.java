@@ -22,29 +22,9 @@ public class MainMenuScreen extends Screen {
 		return height / 2 - 40 + i * (BUTTON_H + 6);
 	}
 
-	private static final String[] SEASONS = {"winter", "spring", "summer", "autumn"};
-	private static final String[] SEASON_NAMES = {"Зима", "Весна", "Лето", "Осень"};
-
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		Art.background(g, SEASONS[Settings.season], width, height);
-		// атмосфера: снег, лепестки, светлячки или листья
-		double time = System.currentTimeMillis() / 1000.0;
-		int season = Settings.season;
-		for (int i = 0; i < 80; i++) {
-			double speed = season == 2 ? 3 : 12 + i % 5 * 5;
-			double drift = Math.sin(time * (0.5 + i % 3 * 0.2) + i) * (season == 2 ? 14 : 9);
-			int x = (int) Math.floorMod((long) (i * 97 + drift + (season == 3 ? time * 14 : 0)), (long) width);
-			int y = (int) Math.floorMod((long) (i * 53 + (season == 2 ? -time : time) * speed), (long) height);
-			int size = 1 + i % 2;
-			int color = switch (season) {
-				case 0 -> 0xDDFFFFFF;
-				case 1 -> i % 3 == 0 ? 0xEEFFD1E0 : 0xEEF49AC0;
-				case 2 -> Math.sin(time * 2 + i) > 0 ? 0xFFFFF08A : 0x66FFF08A;
-				default -> i % 3 == 0 ? 0xEEF2B134 : 0xEEE26A28;
-			};
-			g.fill(x, y, x + size + (season == 3 || season == 1 ? 1 : 0), y + size, color);
-		}
+		Art.background(g, Settings.season, width, height, mouseX, mouseY);
 	}
 
 	@Override
@@ -58,17 +38,18 @@ public class MainMenuScreen extends Screen {
 		// девушка справа от кнопок
 		int space = width / 2 - 108;
 		int girlW = Math.min(space, (int) (height * 0.85f * 2 / 3));
+		Art.forgetGirl();
 		if (girlW > 40) {
 			int bob = (int) Math.round(Math.sin(System.currentTimeMillis() / 700.0) * 2);
 			Art.girl(g, width - girlW - (space - girlW) / 2, height - girlW * 3 / 2 + 3 + bob, girlW);
 		}
 
-		String season = "Фон: " + SEASON_NAMES[Settings.season];
+		String season = "Фон: " + Art.SEASON_NAMES[Settings.season];
 		int seasonW = font.width(season) + 16;
 		Draw.rounded(g, width - seasonW - 6, 6, seasonW, 18, 0xC01E1E1E);
 		g.drawString(font, season, width - seasonW + 2, 11, 0xFFFFFFFF);
 
-		String account = "Аккаунт: " + minecraft.getUser().getName();
+		String account = "Аккаунт: " + (Module.STREAMER.enabled ? "Игрок" : minecraft.getUser().getName());
 		Draw.rounded(g, 6, height - 24, font.width(account) + 16, 18, 0xC01E1E1E);
 		g.drawString(font, account, 14, height - 19, 0xFFFFFFFF);
 
@@ -87,12 +68,12 @@ public class MainMenuScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
 		if (event.button() == 0) {
-			int seasonW = font.width("Фон: " + SEASON_NAMES[Settings.season]) + 16;
+			int seasonW = font.width("Фон: " + Art.SEASON_NAMES[Settings.season]) + 16;
 			if (Draw.inside(event.x(), event.y(), width - seasonW - 6, 6, seasonW, 18)) {
-				Settings.season = (Settings.season + 1) % 4;
-				Settings.save();
+				minecraft.setScreen(new BackgroundScreen(this));
 				return true;
 			}
+			if (Art.clickGirl(event.x(), event.y())) return true;
 			for (int i = 0; i < BUTTONS.length; i++) {
 				if (Draw.inside(event.x(), event.y(), width / 2 - BUTTON_W / 2, buttonY(i), BUTTON_W, BUTTON_H)) {
 					switch (i) {

@@ -18,7 +18,14 @@ public enum Module {
 	TOTEM(Tab.UTILS, "Totem Sounds", "Звук тотема. ПКМ - выбрать файл", 0, 0, false),
 	CHAT_WHEEL(Tab.UTILS, "Колесо фраз", "Caps Lock: 10 быстрых фраз", 0, 0, true),
 	AUTO_EZZ(Tab.UTILS, "Auto Ezz", "Пишет в чат после убийства", 0, 0, false),
-	NEAR(Tab.UTILS, "Near", "Игроки рядом. Часто запрещён!", 320, 130, false);
+	NEAR(Tab.UTILS, "Near", "Игроки рядом. Часто запрещён!", 320, 130, false),
+	CHINA_HAT(Tab.RENDER, "ChinaHat", "Шляпа из частиц (от 3-го лица)", 0, 0, false),
+	HIT_COLOR(Tab.RENDER, "HitColor", "Цветные частицы при ударе", 0, 0, false),
+	TARGET_HUD(Tab.HUD, "TargetHUD", "Ник и здоровье того, на кого смотришь", 260, 150, true),
+	KEYBINDS(Tab.HUD, "Keybinds", "Список клавиш мода", 320, 100, false),
+	HIT_SOUND(Tab.UTILS, "HitSound", "Звук, когда попадаешь", 0, 0, false),
+	STREAMER(Tab.UTILS, "StreamerMode", "Прячет твой ник на экране", 0, 0, false),
+	AUTO_RESPAWN(Tab.UTILS, "AutoRespawn", "Возрождает через секунду после смерти", 0, 0, false);
 
 	public enum Tab { RENDER, HUD, UTILS, SETUP }
 

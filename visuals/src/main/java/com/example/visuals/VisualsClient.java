@@ -31,6 +31,7 @@ public class VisualsClient implements ClientModInitializer {
 		Combat.init();
 		AutoEzz.init();
 		TotemSounds.load();
+		Extras.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (wheelKey.consumeClick()) {

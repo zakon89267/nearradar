@@ -57,6 +57,10 @@ public final class Hud {
 				case ISLAND -> island(g, mc);
 				case COOLDOWNS -> cooldowns(g, m, mc);
 				case NEAR -> near(g, m, mc);
+				case TARGET_HUD -> targetHud(g, m, mc);
+				case KEYBINDS -> text(g, m, List.of(
+						"Меню: " + VisualsClient.menuKey.getTranslatedKeyMessage().getString(),
+						"Фразы: " + VisualsClient.wheelKey.getTranslatedKeyMessage().getString()));
 				default -> { }
 			}
 		}
@@ -118,8 +122,26 @@ public final class Hud {
 		text(g, m, lines);
 	}
 
+	private static void targetHud(GuiGraphics g, Module m, Minecraft mc) {
+		var target = Extras.target;
+		boolean fresh = target != null && System.currentTimeMillis() < Extras.targetUntil && target.isAlive();
+		if (!fresh) {
+			if (mc.screen != null) text(g, m, List.of("TargetHUD"));
+			return;
+		}
+		m.width = 110;
+		m.height = 30;
+		int x = x(g, m);
+		int y = y(g, m);
+		g.fill(x, y, x + m.width, y + m.height, Settings.background());
+		g.drawString(mc.font, target.getGameProfile().name(), x + 6, y + 5, 0xFFFFFFFF);
+		float health = Mth.clamp(target.getHealth() / target.getMaxHealth(), 0f, 1f);
+		g.fill(x + 6, y + 18, x + 104, y + 24, 0xFF3A3A3A);
+		g.fill(x + 6, y + 18, x + 6 + Math.round(98 * health), y + 24, Settings.color());
+	}
+
 	private static void island(GuiGraphics g, Minecraft mc) {
-		String text = "3AKOH  |  " + mc.player.getGameProfile().name() + "  |  " + mc.getFps() + " FPS";
+		String text = "3AKOH  |  " + (Module.STREAMER.enabled ? "Игрок" : mc.player.getGameProfile().name()) + "  |  " + mc.getFps() + " FPS";
 		int w = mc.font.width(text) + 20;
 		int x = (g.guiWidth() - w) / 2;
 		g.fill(x + 2, 4, x + w - 2, 20, Settings.background());
