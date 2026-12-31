@@ -52,6 +52,17 @@ jobs:
           cp visuals/build/libs/3akon-visuals-1.0.0.jar out/overrides/mods/
           curl -fsSL -o out/overrides/mods/fabric-api-0.141.7+1.21.11.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar"
           (cd out && zip -r "../3AKON-Visuals.mrpack" .)
+      - name: make plain zip with mods folder
+        run: |
+          mkdir -p dist/mods
+          cp out/overrides/mods/*.jar dist/mods/
+          python3 -c 'import json; [print(f["downloads"][0]) for f in json.load(open("out/modrinth.index.json"))["files"]]' > urls.txt
+          (cd dist/mods && xargs -n 1 curl -fsSLO < ../../urls.txt)
+      - name: capture mods zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: 3AKON-Visuals-mods
+          path: dist/
       - name: capture 3AKON Visuals
         uses: actions/upload-artifact@v7
         with:
