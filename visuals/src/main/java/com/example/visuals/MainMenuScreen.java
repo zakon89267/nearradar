@@ -6,12 +6,15 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 public class MainMenuScreen extends Screen {
 	private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Настройки", "Выход"};
 	private static final int BUTTON_W = 180;
 	private static final int BUTTON_H = 24;
+	private static final Identifier GIRL = Identifier.fromNamespaceAndPath("visuals", "textures/gui/girl.png");
 	private final float[] hover = new float[BUTTONS.length];
 
 	public MainMenuScreen() {
@@ -41,6 +44,21 @@ public class MainMenuScreen extends Screen {
 		Draw.rounded(g, width / 2 - 104, top - 50, 208, 186, 0xC01E1E1E);
 		g.drawCenteredString(font, "3AKON VISUALS", width / 2, top - 34, 0xFFFFFFFF);
 		g.fill(width / 2 - 40, top - 20, width / 2 + 40, top - 19, Settings.color());
+
+		// девушка справа от кнопок
+		int space = width / 2 - 108;
+		int girlW = Math.min(space, (int) (height * 0.85f * 2 / 3));
+		if (girlW > 40) {
+			int girlH = girlW * 3 / 2;
+			// лёгкое покачивание
+			int bob = (int) Math.round(Math.sin(System.currentTimeMillis() / 700.0) * 2);
+			g.blit(RenderPipelines.GUI_TEXTURED, GIRL, width - girlW - (space - girlW) / 2, height - girlH + 3 + bob,
+					0f, 0f, girlW, girlH, 256, 384, 256, 384);
+		}
+
+		String account = "Аккаунт: " + minecraft.getUser().getName();
+		Draw.rounded(g, 6, height - 24, font.width(account) + 16, 18, 0xC01E1E1E);
+		g.drawString(font, account, 14, height - 19, 0xFFFFFFFF);
 
 		int x = width / 2 - BUTTON_W / 2;
 		for (int i = 0; i < BUTTONS.length; i++) {

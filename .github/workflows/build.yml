@@ -49,7 +49,7 @@ jobs:
           mkdir -p out/overrides/mods
           cp visuals/pack/modrinth.index.json out/
           python3 visuals/pack/add_mods.py out/modrinth.index.json
-          cp visuals/build/libs/3akon-visuals-2.0.0.jar out/overrides/mods/
+          cp visuals/build/libs/3akon-visuals-2.1.0.jar out/overrides/mods/
           curl -fsSL -o out/overrides/mods/fabric-api-0.141.7+1.21.11.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar"
           (cd out && zip -r "../3AKON-Visuals.mrpack" .)
       - name: make plain zip with mods folder
@@ -69,4 +69,4 @@ jobs:
           name: 3AKON-Visuals
           path: |
             3AKON-Visuals.mrpack
-            visuals/build/libs/3akon-visuals-2.0.0.jar
+            visuals/build/libs/3akon-visuals-2.1.0.jar
