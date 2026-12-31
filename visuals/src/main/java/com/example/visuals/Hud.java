@@ -17,6 +17,7 @@ public final class Hud {
 			EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 	private static final Deque<Long> CLICKS = new ArrayDeque<>();
 	private static boolean attackWasDown;
+	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
 	public static void draw(GuiGraphics g) {
 		Minecraft mc = Minecraft.getInstance();
@@ -55,6 +56,7 @@ public final class Hud {
 				}
 				case ISLAND -> island(g, mc);
 				case COOLDOWNS -> cooldowns(g, m, mc);
+				case NEAR -> near(g, m, mc);
 				default -> { }
 			}
 		}
@@ -98,8 +100,26 @@ public final class Hud {
 		}
 	}
 
+	private static void near(GuiGraphics g, Module m, Minecraft mc) {
+		if (mc.getConnection() == null || System.currentTimeMillis() < Combat.until) return;
+		var players = mc.level.players().stream()
+				.filter(p -> p != mc.player && !p.isSpectator() && !p.isInvisible()
+						&& mc.getConnection().getPlayerInfo(p.getUUID()) != null
+						&& mc.player.distanceTo(p) <= 300)
+				.sorted(java.util.Comparator.comparingDouble(p -> mc.player.distanceTo(p)))
+				.toList();
+		List<String> lines = new ArrayList<>();
+		lines.add("Рядом: " + players.size());
+		for (var p : players.subList(0, Math.min(players.size(), 12))) {
+			float angle = (float) Math.toDegrees(Math.atan2(-(p.getX() - mc.player.getX()), p.getZ() - mc.player.getZ()));
+			int turn = Math.floorMod(Math.round(Mth.wrapDegrees(angle - mc.player.getYRot()) / 45f), 8);
+			lines.add(ARROWS[turn] + " " + p.getGameProfile().name() + " - " + Math.round(mc.player.distanceTo(p)) + " м");
+		}
+		text(g, m, lines);
+	}
+
 	private static void island(GuiGraphics g, Minecraft mc) {
-		String text = "3AKON  |  " + mc.player.getGameProfile().name() + "  |  " + mc.getFps() + " FPS";
+		String text = "3AKOH  |  " + mc.player.getGameProfile().name() + "  |  " + mc.getFps() + " FPS";
 		int w = mc.font.width(text) + 20;
 		int x = (g.guiWidth() - w) / 2;
 		g.fill(x + 2, 4, x + w - 2, 20, Settings.background());

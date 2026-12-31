@@ -42,16 +42,16 @@ jobs:
         with:
           name: chatwheel
           path: chatwheel/build/libs/
-      - name: build 3AKON Visuals
+      - name: build 3AKOH Visuals
         run: ./gradlew -p visuals build
-      - name: make 3AKON Visuals pack
+      - name: make 3AKOH Visuals pack
         run: |
           mkdir -p out/overrides/mods
           cp visuals/pack/modrinth.index.json out/
           python3 visuals/pack/add_mods.py out/modrinth.index.json
-          cp visuals/build/libs/3akon-visuals-2.1.0.jar out/overrides/mods/
+          cp visuals/build/libs/3akoh-visuals-3.0.0.jar out/overrides/mods/
           curl -fsSL -o out/overrides/mods/fabric-api-0.141.7+1.21.11.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar"
-          (cd out && zip -r "../3AKON-Visuals.mrpack" .)
+          (cd out && zip -r "../3AKOH-Visuals.mrpack" .)
       - name: make plain zip with mods folder
         run: |
           mkdir -p dist/mods
@@ -61,12 +61,12 @@ jobs:
       - name: capture mods zip
         uses: actions/upload-artifact@v7
         with:
-          name: 3AKON-Visuals-mods
+          name: 3AKOH-Visuals-mods
           path: dist/
-      - name: capture 3AKON Visuals
+      - name: capture 3AKOH Visuals
         uses: actions/upload-artifact@v7
         with:
-          name: 3AKON-Visuals
+          name: 3AKOH-Visuals
           path: |
-            3AKON-Visuals.mrpack
-            visuals/build/libs/3akon-visuals-2.1.0.jar
+            3AKOH-Visuals.mrpack
+            visuals/build/libs/3akoh-visuals-3.0.0.jar

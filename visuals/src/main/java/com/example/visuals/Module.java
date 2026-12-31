@@ -1,32 +1,40 @@
 package com.example.visuals;
 
 public enum Module {
-	KEYS(false, "Клавиши и CPS", 6, 76, true),
-	ARMOR(false, "Броня", 6, 160, true),
-	EFFECTS(false, "Эффекты", 320, 6, true),
-	CROSSHAIR(false, "Свой прицел", 0, 0, true),
-	ISLAND(false, "Island", 0, 0, true),
-	JUMP_CIRCLE(false, "JumpCircle", 0, 0, false),
-	TRAILS(false, "Trails", 0, 0, false),
-	PARTICLES(false, "WorldParticles", 0, 0, false),
-	INFO(true, "FPS и пинг", 6, 6, true),
-	COORDS(true, "Координаты", 6, 24, true),
-	CLOCK(true, "Время суток", 6, 56, true),
-	COOLDOWNS(true, "Cooldowns", 320, 60, true),
-	SPRINT(true, "Sprint", 0, 0, false),
-	MAIN_MENU(true, "Своё гл. меню", 0, 0, true);
+	CROSSHAIR(Tab.RENDER, "Свой прицел", "Меняет прицел на цветной крестик", 0, 0, true),
+	JUMP_CIRCLE(Tab.RENDER, "JumpCircle", "Круг из частиц, когда прыгаешь", 0, 0, false),
+	TRAILS(Tab.RENDER, "Trails", "След из частиц за тобой", 0, 0, false),
+	PARTICLES(Tab.RENDER, "WorldParticles", "Летающие частицы вокруг тебя", 0, 0, false),
+	KEYS(Tab.HUD, "Клавиши и CPS", "Показывает WASD, пробел и клики", 6, 76, true),
+	ARMOR(Tab.HUD, "Броня", "Прочность брони и предмета в руке", 6, 160, true),
+	EFFECTS(Tab.HUD, "Эффекты", "Сколько ещё действуют эффекты", 320, 6, true),
+	ISLAND(Tab.HUD, "Island", "Плашка сверху: ник и FPS", 0, 0, true),
+	INFO(Tab.HUD, "FPS и пинг", "Показывает FPS и пинг", 6, 6, true),
+	COORDS(Tab.HUD, "Координаты", "Где ты и куда смотришь", 6, 24, true),
+	CLOCK(Tab.HUD, "Время суток", "Сколько осталось до ночи или утра", 6, 56, true),
+	COOLDOWNS(Tab.HUD, "Cooldowns", "Перезарядка предметов в хотбаре", 320, 60, true),
+	SPRINT(Tab.UTILS, "Sprint", "Бежишь сам, когда идёшь вперёд", 0, 0, false),
+	MAIN_MENU(Tab.UTILS, "Своё гл. меню", "Красивое главное меню с сезонами", 0, 0, true),
+	TOTEM(Tab.UTILS, "Totem Sounds", "Звук тотема. ПКМ - выбрать файл", 0, 0, false),
+	CHAT_WHEEL(Tab.UTILS, "Колесо фраз", "Caps Lock: 10 быстрых фраз", 0, 0, true),
+	AUTO_EZZ(Tab.UTILS, "Auto Ezz", "Пишет в чат после убийства", 0, 0, false),
+	NEAR(Tab.UTILS, "Near", "Игроки рядом. Часто запрещён!", 320, 130, false);
 
-	public final boolean utils;
+	public enum Tab { RENDER, HUD, UTILS, SETUP }
+
+	public final Tab tab;
 	public final String title;
+	public final String about;
 	public boolean enabled;
 	public int x;
 	public int y;
 	public int width = 60;
 	public int height = 16;
 
-	Module(boolean utils, String title, int x, int y, boolean enabled) {
-		this.utils = utils;
+	Module(Tab tab, String title, String about, int x, int y, boolean enabled) {
+		this.tab = tab;
 		this.title = title;
+		this.about = about;
 		this.x = x;
 		this.y = y;
 		this.enabled = enabled;

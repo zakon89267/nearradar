@@ -14,6 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class VisualsClient implements ClientModInitializer {
 	public static KeyMapping menuKey;
+	public static KeyMapping wheelKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -24,7 +25,19 @@ public class VisualsClient implements ClientModInitializer {
 		menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 				"key.visuals.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
+		wheelKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.visuals.wheel", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_CAPS_LOCK, category));
+		Phrases.load();
+		Combat.init();
+		AutoEzz.init();
+		TotemSounds.load();
+
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			while (wheelKey.consumeClick()) {
+				if (Module.CHAT_WHEEL.enabled && client.player != null && client.screen == null) {
+					client.setScreen(new WheelScreen());
+				}
+			}
 			while (menuKey.consumeClick()) {
 				if (client.screen == null) client.setScreen(new MenuScreen());
 			}

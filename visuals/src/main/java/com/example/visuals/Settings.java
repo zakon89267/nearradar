@@ -12,9 +12,13 @@ public final class Settings {
 	private static final int[] COLORS = {0xFF8B5CF6, 0xFF33AAFF, 0xFF22C55E, 0xFFF43F5E, 0xFFF59E0B};
 	public static final String[] COLOR_NAMES = {"Фиолетовый", "Синий", "Зелёный", "Красный", "Оранжевый"};
 	public static int colorIndex = 0;
+	public static int totemMode = 1;
+	public static int girl = 0;
+	public static int season = 0;
+	public static final String[] TOTEM_MODES = {"только я", "я и другие", "только другие"};
 	// ползунки, значения от 0 до 1
-	public static final float[] SLIDERS = {0.65f, 0.4f, 0.3f};
-	public static final String[] SLIDER_NAMES = {"Фон панелей", "Частицы", "Прицел"};
+	public static final float[] SLIDERS = {0.65f, 0.4f, 0.3f, 0.8f};
+	public static final String[] SLIDER_NAMES = {"Фон панелей", "Частицы", "Прицел", "Громкость тотема"};
 
 	public static int background() {
 		return (int) (SLIDERS[0] * 255) << 24 | 0x141418;
@@ -46,6 +50,9 @@ public final class Settings {
 				m.x = Integer.parseInt(p.getProperty(m.name() + ".x", Integer.toString(m.x)));
 				m.y = Integer.parseInt(p.getProperty(m.name() + ".y", Integer.toString(m.y)));
 			}
+			totemMode = Math.floorMod(Integer.parseInt(p.getProperty("totemMode", "1")), 3);
+			girl = Math.floorMod(Integer.parseInt(p.getProperty("girl", "0")), 3);
+			season = Math.floorMod(Integer.parseInt(p.getProperty("season", "0")), 4);
 		} catch (IOException | NumberFormatException e) {
 			System.err.println("[3akon] не удалось прочитать настройки: " + e);
 		}
@@ -54,6 +61,9 @@ public final class Settings {
 	public static void save() {
 		Properties p = new Properties();
 		p.setProperty("color", Integer.toString(colorIndex));
+		p.setProperty("totemMode", Integer.toString(totemMode));
+		p.setProperty("girl", Integer.toString(girl));
+		p.setProperty("season", Integer.toString(season));
 		for (int i = 0; i < SLIDERS.length; i++) {
 			p.setProperty("slider" + i, Float.toString(SLIDERS[i]));
 		}

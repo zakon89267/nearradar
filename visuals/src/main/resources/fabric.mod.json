@@ -2,9 +2,10 @@
 	"schemaVersion": 1,
 	"id": "visuals",
 	"version": "${version}",
-	"name": "3AKON Visuals",
+	"name": "3AKOH Visuals",
 	"description": "HUD и визуалы. Меню на правый Shift.",
 	"environment": "client",
+	"mixins": ["visuals.mixins.json"],
 	"entrypoints": { "client": ["com.example.visuals.VisualsClient"] },
 	"depends": { "fabricloader": ">=0.18.1", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
 }
