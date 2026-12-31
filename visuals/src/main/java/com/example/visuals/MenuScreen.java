@@ -1,5 +1,7 @@
 package com.example.visuals;
 
+import java.util.Arrays;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -7,78 +9,107 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class MenuScreen extends Screen {
-	private static final int W = 280;
-	private static final int H = 158;
-	private static final int CARD_W = 128;
-	private static final int CARD_H = 22;
+	private static final int W = 316;
+	private static final int H = 166;
+	private static final int SIDE_W = 96;
+	private static final int CARD_W = 147;
+	private static final int CARD_H = 20;
+	private static boolean utilsTab;
 	private final long openedAt = System.currentTimeMillis();
+	private final float[] knobs = new float[Module.values().length];
 	private Module dragged;
+	private int slider = -1;
 	private double grabX;
 	private double grabY;
 
 	public MenuScreen() {
 		super(Component.literal("3AKON Visuals"));
+		for (Module m : Module.values()) knobs[m.ordinal()] = m.enabled ? 1 : 0;
+	}
+
+	private List<Module> shown() {
+		return Arrays.stream(Module.values()).filter(m -> m.utils == utilsTab).toList();
 	}
 
 	private int left() {
-		return (width - W) / 2;
+		return Math.max(0, (width - W - 6 - SIDE_W) / 2);
 	}
 
 	private int top() {
-		// окно плавно выезжает снизу при открытии
-		float t = Math.min(1f, (System.currentTimeMillis() - openedAt) / 180f);
-		return (height - H) / 2 + (int) ((1 - t) * (1 - t) * 24);
+		float t = Math.min(1f, (System.currentTimeMillis() - openedAt) / 200f);
+		return (height - H) / 2 + (int) ((1 - t) * (1 - t) * 28);
+	}
+
+	private int sideX() {
+		return Math.min(left() + W + 6, width - SIDE_W);
 	}
 
 	private int cardX(int i) {
-		return left() + 8 + (i % 2) * (CARD_W + 8);
+		return left() + 8 + (i % 2) * (CARD_W + 6);
 	}
 
 	private int cardY(int i) {
-		return top() + 34 + (i / 2) * (CARD_H + 5);
+		return top() + 32 + (i / 2) * (CARD_H + 5);
 	}
 
-	private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-		return mx >= x && mx < x + w && my >= y && my < y + h;
-	}
-
-	private static void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
-		g.fill(x + 2, y, x + w - 2, y + 1, color);
-		g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
-		g.fill(x, y + 2, x + w, y + h - 2, color);
-		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
-		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+	private int sliderY(int i) {
+		return top() + 46 + i * 26;
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
-		g.fill(0, 0, width, height, 0x60000000);
+		g.fill(0, 0, width, height, 0x80000000);
 		Hud.draw(g);
 
 		int x = left();
 		int y = top();
-		rounded(g, x, y, W, H, 0xF0121220);
-		g.fill(x + 8, y + 26, x + W - 8, y + 27, Settings.color());
-		g.drawCenteredString(font, "3AKON Visuals", width / 2, y + 10, Settings.color());
+		Draw.rounded(g, x, y, W, H, 0xF61E1E1E);
+		Draw.rounded(g, x, y - 26, 22, 22, Settings.color());
+		g.drawCenteredString(font, "3A", x + 11, y - 19, 0xFFFFFFFF);
+		g.drawString(font, "3AKON Visuals", x + 28, y - 19, 0xFFFFFFFF);
 
-		Module[] modules = Module.values();
-		for (int i = 0; i < modules.length; i++) {
+		tab(g, width, x + W / 2 - 52, y + 8, "Render", !utilsTab);
+		tab(g, width, x + W / 2 + 4, y + 8, "Utils", utilsTab);
+
+		List<Module> modules = shown();
+		for (int i = 0; i < modules.size(); i++) {
+			Module m = modules.get(i);
 			int cx = cardX(i);
 			int cy = cardY(i);
-			boolean hover = inside(mouseX, mouseY, cx, cy, CARD_W, CARD_H);
-			rounded(g, cx, cy, CARD_W, CARD_H, hover ? 0xFF2A2A40 : 0xFF1C1C2C);
-			g.drawString(font, modules[i].title, cx + 7, cy + 7, 0xFFFFFFFF);
-			boolean on = modules[i].enabled;
-			rounded(g, cx + CARD_W - 25, cy + 6, 19, 10, on ? Settings.color() : 0xFF44445A);
-			rounded(g, cx + CARD_W - (on ? 15 : 24), cy + 7, 8, 8, 0xFFFFFFFF);
+			boolean hover = Draw.inside(mouseX, mouseY, cx, cy, CARD_W, CARD_H);
+			Draw.rounded(g, cx, cy, CARD_W, CARD_H, hover ? 0xFF323232 : 0xFF272727);
+			g.drawString(font, m.title, cx + 7, cy + 6, 0xFFFFFFFF);
+
+			// переключатель с плавным движением
+			float target = m.enabled ? 1 : 0;
+			knobs[m.ordinal()] += (target - knobs[m.ordinal()]) * 0.25f;
+			Draw.rounded(g, cx + CARD_W - 27, cy + 5, 20, 10, m.enabled ? Settings.color() : 0xFF2F3640);
+			int knob = cx + CARD_W - 26 + Math.round(knobs[m.ordinal()] * 10);
+			Draw.rounded(g, knob, cy + 6, 8, 8, 0xFFFFFFFF);
 		}
 
-		int i = modules.length;
-		rounded(g, cardX(i), cardY(i), CARD_W, CARD_H, 0xFF1C1C2C);
+		Draw.rounded(g, x + 8, y + H - 28, W - 16, 20, 0xFF272727);
 		g.drawCenteredString(font, "Цвет: " + Settings.COLOR_NAMES[Settings.colorIndex],
-				cardX(i) + CARD_W / 2, cardY(i) + 7, Settings.color());
-		g.drawCenteredString(font, "Панели можно перетаскивать мышкой", width / 2, y + H - 13, 0xFF9999AA);
+				x + W / 2, y + H - 22, Settings.color());
+
+		int sx = sideX();
+		Draw.rounded(g, sx, y + 28, SIDE_W, 16 + Settings.SLIDERS.length * 26, 0xF61E1E1E);
+		g.drawString(font, "Настройки", sx + 6, y + 33, 0xFFAAAAAA);
+		for (int i = 0; i < Settings.SLIDERS.length; i++) {
+			int sy = sliderY(i);
+			g.drawString(font, Settings.SLIDER_NAMES[i], sx + 6, sy, 0xFFFFFFFF);
+			int bar = SIDE_W - 12;
+			int filled = Math.round(Settings.SLIDERS[i] * bar);
+			g.fill(sx + 6, sy + 13, sx + 6 + bar, sy + 16, 0xFF3A3A3A);
+			g.fill(sx + 6, sy + 13, sx + 6 + filled, sy + 16, Settings.color());
+			Draw.rounded(g, sx + 3 + filled, sy + 11, 7, 7, 0xFFFFFFFF);
+		}
+	}
+
+	private void tab(GuiGraphics g, int screenWidth, int x, int y, String name, boolean active) {
+		Draw.rounded(g, x, y, 48, 16, active ? 0xFF3A3A3A : 0xFF252525);
+		g.drawCenteredString(font, name, x + 24, y + 4, active ? 0xFFFFFFFF : 0xFF999999);
 	}
 
 	@Override
@@ -86,28 +117,58 @@ public class MenuScreen extends Screen {
 		// без размытия, чтобы было видно панели
 	}
 
+	private void setSlider(double mouseX) {
+		float value = (float) ((mouseX - sideX() - 6) / (SIDE_W - 12));
+		Settings.SLIDERS[slider] = Math.max(0f, Math.min(1f, value));
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
 		if (event.button() != 0) return super.mouseClicked(event, doubled);
-		Module[] modules = Module.values();
-		for (int i = 0; i <= modules.length; i++) {
-			if (inside(event.x(), event.y(), cardX(i), cardY(i), CARD_W, CARD_H)) {
-				if (i == modules.length) Settings.nextColor();
-				else modules[i].enabled = !modules[i].enabled;
+		double mx = event.x();
+		double my = event.y();
+		int x = left();
+		int y = top();
+
+		if (Draw.inside(mx, my, x + W / 2 - 52, y + 8, 48, 16)) {
+			utilsTab = false;
+			return true;
+		}
+		if (Draw.inside(mx, my, x + W / 2 + 4, y + 8, 48, 16)) {
+			utilsTab = true;
+			return true;
+		}
+		List<Module> modules = shown();
+		for (int i = 0; i < modules.size(); i++) {
+			if (Draw.inside(mx, my, cardX(i), cardY(i), CARD_W, CARD_H)) {
+				modules.get(i).enabled = !modules.get(i).enabled;
 				Settings.save();
 				return true;
 			}
 		}
-		if (inside(event.x(), event.y(), left(), top(), W, H)) return true;
+		if (Draw.inside(mx, my, x + 8, y + H - 28, W - 16, 20)) {
+			Settings.nextColor();
+			Settings.save();
+			return true;
+		}
+		for (int i = 0; i < Settings.SLIDERS.length; i++) {
+			if (Draw.inside(mx, my, sideX(), sliderY(i) + 8, SIDE_W, 13)) {
+				slider = i;
+				setSlider(mx);
+				return true;
+			}
+		}
+		if (Draw.inside(mx, my, x, y, W, H)) return true;
 
-		for (Module m : modules) {
-			if (!m.enabled || m == Module.CROSSHAIR) continue;
-			int x = Math.max(0, Math.min(m.x, width - m.width));
-			int y = Math.max(0, Math.min(m.y, height - m.height));
-			if (inside(event.x(), event.y(), x, y, m.width, m.height)) {
+		for (Module m : Module.values()) {
+			// у этих модулей нет панели, которую можно тащить
+			if (!m.enabled || m.x == 0 && m.y == 0) continue;
+			int px = Math.max(0, Math.min(m.x, width - m.width));
+			int py = Math.max(0, Math.min(m.y, height - m.height));
+			if (Draw.inside(mx, my, px, py, m.width, m.height)) {
 				dragged = m;
-				grabX = event.x() - x;
-				grabY = event.y() - y;
+				grabX = mx - px;
+				grabY = my - py;
 				return true;
 			}
 		}
@@ -116,6 +177,10 @@ public class MenuScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		if (slider >= 0) {
+			setSlider(event.x());
+			return true;
+		}
 		if (dragged == null) return super.mouseDragged(event, dragX, dragY);
 		dragged.x = (int) Math.max(0, Math.min(event.x() - grabX, width - dragged.width));
 		dragged.y = (int) Math.max(0, Math.min(event.y() - grabY, height - dragged.height));
@@ -125,6 +190,7 @@ public class MenuScreen extends Screen {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		dragged = null;
+		slider = -1;
 		return super.mouseReleased(event);
 	}
 

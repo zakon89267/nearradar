@@ -13,7 +13,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public final class Hud {
-	private static final int BG = 0xA0101018;
 	private static final EquipmentSlot[] SLOTS = {
 			EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 	private static final Deque<Long> CLICKS = new ArrayDeque<>();
@@ -54,7 +53,9 @@ public final class Hud {
 					if (!lines.isEmpty()) text(g, m, lines);
 					else if (mc.screen != null) text(g, m, List.of("Эффекты"));
 				}
-				case CROSSHAIR -> { }
+				case ISLAND -> island(g, mc);
+				case COOLDOWNS -> cooldowns(g, m, mc);
+				default -> { }
 			}
 		}
 	}
@@ -90,10 +91,48 @@ public final class Hud {
 		m.height = lines.size() * 11 + 5;
 		int x = x(g, m);
 		int y = y(g, m);
-		g.fill(x, y, x + m.width, y + m.height, BG);
+		g.fill(x, y, x + m.width, y + m.height, Settings.background());
 		g.fill(x, y, x + 2, y + m.height, Settings.color());
 		for (int i = 0; i < lines.size(); i++) {
 			g.drawString(mc.font, lines.get(i), x + 7, y + 4 + i * 11, 0xFFFFFFFF);
+		}
+	}
+
+	private static void island(GuiGraphics g, Minecraft mc) {
+		String text = "3AKON  |  " + mc.player.getGameProfile().name() + "  |  " + mc.getFps() + " FPS";
+		int w = mc.font.width(text) + 20;
+		int x = (g.guiWidth() - w) / 2;
+		g.fill(x + 2, 4, x + w - 2, 20, Settings.background());
+		g.fill(x, 6, x + 2, 18, Settings.background());
+		g.fill(x + w - 2, 6, x + w, 18, Settings.background());
+		g.fill(x + 8, 19, x + w - 8, 20, Settings.color());
+		g.drawCenteredString(mc.font, text, g.guiWidth() / 2, 8, 0xFFFFFFFF);
+	}
+
+	private static void cooldowns(GuiGraphics g, Module m, Minecraft mc) {
+		List<ItemStack> items = new ArrayList<>();
+		List<Integer> percents = new ArrayList<>();
+		for (int i = 0; i <= 9; i++) {
+			ItemStack stack = i == 9 ? mc.player.getOffhandItem() : mc.player.getInventory().getItem(i);
+			if (stack.isEmpty()) continue;
+			float left = mc.player.getCooldowns().getCooldownPercent(stack, 0f);
+			if (left > 0 && items.stream().noneMatch(other -> other.getItem() == stack.getItem())) {
+				items.add(stack);
+				percents.add((int) Math.ceil(left * 100));
+			}
+		}
+		if (items.isEmpty()) {
+			if (mc.screen != null) text(g, m, List.of("Cooldowns"));
+			return;
+		}
+		m.width = 56;
+		m.height = items.size() * 18 + 2;
+		int x = x(g, m);
+		int y = y(g, m);
+		g.fill(x, y, x + m.width, y + m.height, Settings.background());
+		for (int i = 0; i < items.size(); i++) {
+			g.renderItem(items.get(i), x + 2, y + 2 + i * 18);
+			g.drawString(mc.font, percents.get(i) + "%", x + 22, y + 6 + i * 18, 0xFFFFFFFF);
 		}
 	}
 
@@ -106,7 +145,7 @@ public final class Hud {
 	}
 
 	private static void key(GuiGraphics g, int x, int y, int w, String label, boolean down) {
-		g.fill(x, y, x + w, y + 18, down ? Settings.color() : BG);
+		g.fill(x, y, x + w, y + 18, down ? Settings.color() : Settings.background());
 		g.drawCenteredString(Minecraft.getInstance().font, label, x + w / 2, y + 5, 0xFFFFFFFF);
 	}
 
@@ -134,7 +173,7 @@ public final class Hud {
 		m.height = Math.max(1, items.size()) * 18 + 2;
 		int x = x(g, m);
 		int y = y(g, m);
-		g.fill(x, y, x + m.width, y + m.height, BG);
+		g.fill(x, y, x + m.width, y + m.height, Settings.background());
 		if (items.isEmpty()) g.drawString(mc.font, "Броня", x + 7, y + 6, 0xFFFFFFFF);
 		for (int i = 0; i < items.size(); i++) {
 			ItemStack stack = items.get(i);

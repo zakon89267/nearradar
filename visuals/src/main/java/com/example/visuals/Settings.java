@@ -12,6 +12,13 @@ public final class Settings {
 	private static final int[] COLORS = {0xFF8B5CF6, 0xFF33AAFF, 0xFF22C55E, 0xFFF43F5E, 0xFFF59E0B};
 	public static final String[] COLOR_NAMES = {"Фиолетовый", "Синий", "Зелёный", "Красный", "Оранжевый"};
 	public static int colorIndex = 0;
+	// ползунки, значения от 0 до 1
+	public static final float[] SLIDERS = {0.65f, 0.4f, 0.3f};
+	public static final String[] SLIDER_NAMES = {"Фон панелей", "Частицы", "Прицел"};
+
+	public static int background() {
+		return (int) (SLIDERS[0] * 255) << 24 | 0x141418;
+	}
 
 	public static int color() {
 		return COLORS[colorIndex];
@@ -31,8 +38,11 @@ public final class Settings {
 		try (Reader reader = Files.newBufferedReader(file())) {
 			p.load(reader);
 			colorIndex = Math.floorMod(Integer.parseInt(p.getProperty("color", "0")), COLORS.length);
+			for (int i = 0; i < SLIDERS.length; i++) {
+				SLIDERS[i] = Float.parseFloat(p.getProperty("slider" + i, Float.toString(SLIDERS[i])));
+			}
 			for (Module m : Module.values()) {
-				m.enabled = Boolean.parseBoolean(p.getProperty(m.name() + ".enabled", "true"));
+				m.enabled = Boolean.parseBoolean(p.getProperty(m.name() + ".enabled", Boolean.toString(m.enabled)));
 				m.x = Integer.parseInt(p.getProperty(m.name() + ".x", Integer.toString(m.x)));
 				m.y = Integer.parseInt(p.getProperty(m.name() + ".y", Integer.toString(m.y)));
 			}
@@ -44,6 +54,9 @@ public final class Settings {
 	public static void save() {
 		Properties p = new Properties();
 		p.setProperty("color", Integer.toString(colorIndex));
+		for (int i = 0; i < SLIDERS.length; i++) {
+			p.setProperty("slider" + i, Float.toString(SLIDERS[i]));
+		}
 		for (Module m : Module.values()) {
 			p.setProperty(m.name() + ".enabled", Boolean.toString(m.enabled));
 			p.setProperty(m.name() + ".x", Integer.toString(m.x));

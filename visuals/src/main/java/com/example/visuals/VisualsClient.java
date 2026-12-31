@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -27,6 +28,10 @@ public class VisualsClient implements ClientModInitializer {
 			while (menuKey.consumeClick()) {
 				if (client.screen == null) client.setScreen(new MenuScreen());
 			}
+			if (Module.MAIN_MENU.enabled && client.screen != null && client.screen.getClass() == TitleScreen.class) {
+				client.setScreen(new MainMenuScreen());
+			}
+			Effects.tick(client);
 		});
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("visuals", "hud"), (graphics, delta) -> {
@@ -43,10 +48,11 @@ public class VisualsClient implements ClientModInitializer {
 				int x = graphics.guiWidth() / 2;
 				int y = graphics.guiHeight() / 2;
 				int color = Settings.color();
-				graphics.fill(x - 5, y, x - 1, y + 1, color);
-				graphics.fill(x + 2, y, x + 6, y + 1, color);
-				graphics.fill(x, y - 5, x + 1, y - 1, color);
-				graphics.fill(x, y + 2, x + 1, y + 6, color);
+				int end = 3 + (int) (Settings.SLIDERS[2] * 8);
+				graphics.fill(x - end + 1, y, x - 1, y + 1, color);
+				graphics.fill(x + 2, y, x + end, y + 1, color);
+				graphics.fill(x, y - end + 1, x + 1, y - 1, color);
+				graphics.fill(x, y + 2, x + 1, y + end, color);
 				graphics.fill(x, y, x + 1, y + 1, 0xFFFFFFFF);
 			}
 		});
